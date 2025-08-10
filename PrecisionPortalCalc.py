@@ -1,8 +1,13 @@
 import numpy as np
 
 
-def main():
+########################################################################################
+# This is a script I use to calculate positions for nether portal linkages.
+# I didn't have another place to put it so I left it here.  Maybe it will be helpful
+# to someone :)
+########################################################################################
 
+def main():
     loader_o = np.array((-2, 115, 224))
     #loader_n = np.array(())  #Find a way to shuffle the free variable
 
