@@ -1,0 +1,51 @@
+Dim 3 4
+FORCELOAD
+
+SETUP
+$summon armor_stand ~ ~0.5 ~ {CustomName:'{"text":"Master"}',CustomNameVisible:1,NoGravity:1,Invulnerable:1}
+#
+scoreboard objectives add sTick dummy
+scoreboard objectives add sDead dummy
+gamerule commandBlockOutput false
+
+CORE
+$summon item ~ ~h+2 ~ {CustomName:'{"text":"proc"}',PickupDelay:99999,Item:{Count:1,id:stone_button},Age:5000,Invincible:1}
+#
+#put command in ' '
+#execute at @e[name=proc,distance=25..,scores={sTick=2}] run execute as @e[name=proc,distance=..2,scores={sTick=1}] run setblock ~ ~ ~ command_block{auto:1,Command:" "}
+#execute at @e[name=proc,distance=25..,scores={sTick=2}] run execute as @e[name=proc,distance=..2,scores={sTick=1}] run summon falling_block ~ ~0.1 ~ {BlockState:{Name:'command_block'},TileEntityData:{auto:1,Command:" "}
+#execute at @e[name=proc,distance=25..,scores={sTick=1}] run execute as @e[name=proc,distance=..3,scores={sTick=2..}] run summon falling_block ~ ~0.1 ~ command_block{auto:1,Command:"setblock ~ ~1 ~ command_block{auto:1,Command:\\\"execute @p unless ~ ~-1 ~ air run tp @p ~ ~ ~\\\"}"}
+#
+#
+#
+spreadplayers ~ ~ 1 165 false @e[name=proc,distance=..200]
+scoreboard players add @e[name=proc,distance=..233] sTick 1
+#
+#
+execute at @e[name=Master] run scoreboard players set @e[name=proc,distance=..150] sDead 1
+#execute at @e[name=proc,scores={sDead=0},limit=1,distance=..165] run execute as @e[name=proc,scores={sDead=0,sTick=..6},distance=1..6,limit=1] run summon falling_block ~ ~0.1 ~ {BlockState:{Name:'command_block'},TileEntityData:{auto:1,Command:" "}}
+execute at @e[name=proc,scores={sDead=0},limit=1,distance=..165] run execute as @e[name=proc,scores={sDead=0,sTick=..10},distance=1..6,limit=1] run scoreboard players set @s sTick 999
+scoreboard players set @e[name=proc] sDead 0
+execute as @e[name=proc,scores={sTick=999},limit=1,distance=..165] run $clone ~1 ~-1 ~ ~1 ~-1 ~ 0 0 0
+execute at @e[name=proc,scores={sTick=999},limit=1,distance=..165] run clone 0 0 0 0 0 0 ~ ~ ~ replace move
+execute at @e[name=proc,scores={sTick=999},limit=1,distance=..165] run forceload add ~ ~
+execute at @e[name=proc,scores={sTick=999},limit=1,distance=..165] run data merge block ~ ~ ~ {auto:1}
+>kill @e[name=proc]
+#
+kill @e[name=proc,scores={sTick=10..}]
+
+
+
+POST
+#
+#Add computer deleter
+$setblock ~-1 ~1 ~ minecraft:command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+$setblock ~-1 ~3 ~ minecraft:command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ minecraft:diamond_block replace minecraft:redstone_block'}
+$setblock ~-1 ~4 ~ minecraft:chain_command_block{Command:'$fill ~-1 ~ ~1 ~w+2 ~h+1 ~1 air',auto:1}
+#
+#On switch
+$setblock ~-1 ~5 ~ minecraft:command_block{Command:'$fill ~ ~ ~ ~w ~h ~ minecraft:redstone_block replace minecraft:diamond_block'}
+#
+#

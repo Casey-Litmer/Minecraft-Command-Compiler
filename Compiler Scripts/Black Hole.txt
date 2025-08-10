@@ -1,0 +1,64 @@
+#Black Hole
+#
+Dim 4 4
+Blocks netherite_block blackstone
+
+SETUP
+$summon armor_stand ~ ~0.5 ~ {CustomName:'Black Hole',CustomNameVisible:1,NoGravity:1,Invulnerable:1,Tags:['Monolith']}
+^scoreboard objectives add sTick dummy
+^gamerule commandBlockOutput false
+
+
+
+CORE
+#                                                                                               N_dome = (6000-Age) * 2
+$execute as @p[distance=..330] run summon item ~ ~h+2 ~ {CustomName:'Dome',PickupDelay:99999,Item:{Count:1,id:stone_button},Age:5700}
+#
+#
+#Movement and scoreboard stuff
+spreadplayers ~ ~ 1 100 false @e[name=Dome,distance=..150]
+scoreboard players add @e[distance=..150] sTick 1
+#
+#
+#Fireball
+execute at @e[name=Dome,distance=95..100,scores={sTick=..25}] run summon fireball ~ ~25 ~ {ExplosionPower:15,CustomName:'Meteor'}
+execute at @e[name=Meteor] run fill ~-10 ~-5 ~-10 ~10 ~20 ~10 air replace water
+execute as @e[name=Meteor] run data merge entity @s {Motion:[0.0,-3.0,0.0]}
+#
+#
+#Dome Builder
+$spreadplayers ~ ~ 1 65 false @e[name=Dome,distance=..150]
+execute at @e[name=Dome,distance=60..64] run fill ~ ~-4 ~ ~ ~ ~ obsidian
+execute at @e[name=Dome,distance=60..63] run fill ~-1 ~-9 ~-1 ~1 ~-1 ~1 obsidian
+#execute at @e[name=Dome,distance=60..63] run fill ~ ~-9 ~-1 ~ ~-1 ~1 obsidian
+execute at @e[name=Dome,distance=60..70] run fill ~-2 ~-1 ~-2 ~2 ~-3 ~2 obsidian replace water
+execute at @e[name=Dome,distance=..55] run fillbiome ~-3 ~-3 ~-3 ~3 ~3 ~3 the_end
+execute at @e[name=Dome,distance=10..55,scores={sTick=1}] run execute as @e[name=Dome,distance=..20,scores={sTick=2}] unless block ~ ~-2 ~ air run setblock ~ ~-2 ~ sculk_catalyst
+#
+#
+#Destroy Machine When Dome is Complete
+execute as @e[name=Dome,distance=..60] run scoreboard players set @e[name='Black Hole',distance=..8] sTick 0
+kill @e[name='Black Hole',scores={sTick=1000..},distance=..8]
+#>$summon falling_block ~-2 ~h+4 ~ {BlockState:{Name:'spawner'},TileEntityData:{SpawnData:{entity:{id:warden}},RequiredPlayerRange:330},Passengers:[{id:falling_block,BlockState:{Name:'spawner'},TileEntityData:{SpawnData:{entity:{id:endermite}},SpawnRange:5,MaxNearbyEntities:10,MinSpawnDelay:1,MaxSpawnDelay:1,RequiredPlayerRange:330}}]}
+#>$summon falling_block ~-2 ~h+4 ~ {BlockState:{Name:'spawner'},TileEntityData:{SpawnData:{entity:{id:warden,Brain:{memories:{"minecraft:dig_cooldown":{value:{},ttl:1200L}}},Passengers:[{id:endermite}]}},RequiredPlayerRange:330}}
+>$summon falling_block ~w+3 ~h+4 ~ {BlockState:{Name:'spawner'},TileEntityData:{SpawnData:{entity:{id:warden}},SpawnRange:55,MaxNearbyEntities:5,RequiredPlayerRange:330}}
+>$fill ~1 ~ ~ ~w ~h-1 ~ air
+#
+
+
+
+POST
+#
+#Add computer deleter
+^$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+^$setblock ~-1 ~3 ~ command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ diamond_block replace redstone_block'}
+^$setblock ~-1 ~4 ~ chain_command_block{Command:'$fill ~1 ~ ~1 ~w ~h-1 ~1 chain',auto:1}
+#
+#On switch
+^$setblock ~-1 ~5 ~ command_block{Command:'$fill ~ ~ ~ ~w ~h ~ redstone_block replace diamond_block'}
+#
+
+
+### Keep This Last Line ###

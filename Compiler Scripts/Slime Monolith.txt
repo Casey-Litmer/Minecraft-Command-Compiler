@@ -1,0 +1,59 @@
+#SLIME MONOLITH
+#
+Dim 4 3
+Blocks slime_block slime_block
+
+Var active_radius: 330
+Var name:          "Slime Monolith"
+
+
+SETUP
+$summon armor_stand ~ ~0.5 ~ {CustomName:\*name\*,CustomNameVisible:1,NoGravity:1,Invulnerable:1}
+^scoreboard objectives add sTick dummy
+^gamerule commandBlockOutput false
+#
+
+
+CORE
+$execute as @p[distance=..\*active_radius\*] run summon item ~ ~h+2 ~ {CustomName:'Goo',PickupDelay:99999,Age:5400,Item:{Count:1,id:stone_button}}
+#
+#Movement and scoreboard stuff
+spreadplayers ~ ~ 1 50 false @e[name=Goo,distance=..75]
+scoreboard players add @e[distance=..75] sTick 1
+#
+#
+execute at @e[name=Goo,distance=..50] if block ~ ~-2 ~ air run clone ~ ~-1 ~ ~ ~-1 ~ ~ ~-2 ~ replace move
+execute at @e[name=Goo,scores={sTick=..50},distance=..50] if block ~1 ~-1 ~ air run clone ~ ~-1 ~ ~ ~-1 ~ ~1 ~-1 ~ replace move
+execute at @e[name=Goo,scores={sTick=50..200},distance=..50] if block ~-1 ~-1 ~ air run clone ~ ~-1 ~ ~ ~-1 ~ ~-1 ~-1 ~ replace move
+execute at @e[name=Goo,scores={sTick=200..300},distance=..50] if block ~ ~-1 ~1 air run clone ~ ~-1 ~ ~ ~-1 ~ ~ ~-1 ~1 replace move
+execute at @e[name=Goo,scores={sTick=300..400},distance=..50] if block ~ ~-1 ~-1 air run clone ~ ~-1 ~ ~ ~-1 ~ ~ ~-1 ~-1 replace move
+#
+execute at @e[name=Goo,scores={sTick=..2},distance=..50] unless block ~ ~-1 ~ slime_block run summon falling_block ~ 255 ~ {BlockState:{Name:'slime_block'}}
+#
+#
+#
+#
+#Destroy Machine
+execute as @e[name='Slime Monolith',distance=..10] at @e[name=Goo,distance=..50] unless block ~ ~-1 ~ slime_block run scoreboard players set @s sTick 0
+kill @e[name=\*name\*,scores={sTick=1000..},distance=..10]
+>$fill ~ ~ ~ ~w ~h-1 ~ air
+
+
+
+
+POST
+#
+#Add computer deleter
+^$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+^$setblock ~-1 ~3 ~ command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ diamond_block replace redstone_block'}
+^$setblock ~-1 ~4 ~ chain_command_block{Command:'$fill ~1 ~ ~1 ~w ~h-1 ~1 chain',auto:1}
+#
+#On switch
+^$setblock ~-1 ~5 ~ command_block{Command:'$fill ~ ~ ~ ~w ~h ~ redstone_block replace diamond_block'}
+#
+#
+
+
+### Keep This Last Line ###

@@ -1,0 +1,65 @@
+#CANOPY MONOLITH
+#
+Dim 4 4
+Blocks copper_block infested_deepslate
+
+SETUP
+$summon armor_stand ~ ~0.5 ~ {CustomName:'Canopy',CustomNameVisible:1,NoGravity:1,Invulnerable:1,Tags:['Monolith']}
+^scoreboard objectives add sTick dummy
+^gamerule commandBlockOutput false
+scoreboard objectives add Time dummy
+#
+$setblock ~w+1 ~ ~ repeating_command_block{auto:1,Command:'execute store result score @e Time run time query daytime'}
+
+
+
+CORE
+$execute as @p[distance=..200,scores={Time=1000..13000}] run summon item ~ ~h+2 ~ {CustomName:'Sap',PickupDelay:99999,Age:5940,Item:{Count:1,id:stone_button}}
+#
+gamerule randomTickSpeed 3
+execute as @p[distance=..200] at @e[name=Sap,distance=..100,limit=1,sort=nearest] unless block ~ ~-1 ~ spruce_leaves run gamerule randomTickSpeed 100
+#
+#
+#Movement and scoreboard stuff
+spreadplayers ~ ~ 1 150 false @e[name=Sap,distance=..225]
+execute as @p[distance=..200,scores={Time=1000..13000}] run scoreboard players add @e[distance=..225] sTick 1
+#
+#
+execute as @e[name=Canopy,scores={sTick=..99},distance=..10] at @e[name=Sap,distance=..125] run fill ~-25 ~-3 ~-25 ~25 ~3 ~25 air replace #completes_find_tree_tutorial
+#
+execute at @e[name=Sap,distance=..130] run fillbiome ~-3 ~-3 ~-3 ~3 ~3 ~3 crimson_forest
+execute at @e[name=Sap,distance=..150] run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 dirt replace #azalea_grows_on
+kill @e[type=item,nbt={Item:{id:'minecraft:spruce_sapling'}},distance=..150]
+#
+execute at @e[name=Sap,scores={sTick=..10},distance=10..150] as @p[distance=..100] if block ~ ~-1 ~ #azalea_grows_on run fill ~-2 ~ ~-2 ~3 ~13 ~3 air
+execute at @e[name=Sap,scores={sTick=..10},distance=10..150] as @p[distance=..100] if entity @e[name=Canopy,scores={sTick=100..}] if block ~ ~-1 ~ #azalea_grows_on run fill ~ ~ ~ ~1 ~ ~1 spruce_sapling replace air
+execute at @e[name=Sap,scores={sTick=..24},distance=10..150] as @p[distance=..100] if block ~ ~-1 ~ spruce_leaves run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 spruce_leaves[persistent=true] replace air
+#
+#
+#
+#Destroy Machine
+execute as @e[name=Canopy,distance=..8,scores={sTick=100..}] at @e[name=Sap,distance=..120] unless block ~ ~-1 ~ spruce_leaves run scoreboard players set @s sTick 100
+kill @e[name=Canopy,scores={sTick=2000..},distance=..8]
+#>$summon falling_block ~w+3 ~ ~ {BlockState:{Name:'spawner'},TileEntityData:{SpawnData:{entity:{id:ravager}},SpawnRange:10,MaxSpawnDelay:12,MaxNearbyEntities:15,RequiredPlayerRange:330}}
+>$fill ~1 ~ ~ ~w ~h-1 ~ air
+
+
+
+
+POST
+$setblock ~2 ~h+2 ~ spawner{SpawnData:{entity:{id:ravager,PersistenceRequired:1b}},SpawnRange:60,MaxNearbyEntities:15,MaxSpawnDelay:12,RequiredPlayerRange:200}
+#
+#Add computer deleter
+^$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+^$setblock ~-1 ~3 ~ command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ diamond_block replace redstone_block'}
+^$setblock ~-1 ~4 ~ chain_command_block{Command:'$fill ~1 ~ ~1 ~w ~h-1 ~1 chain',auto:1}
+#
+#On switch
+^$setblock ~-1 ~5 ~ command_block{Command:'$fill ~ ~ ~ ~w ~h ~ redstone_block replace diamond_block'}
+#
+#
+
+
+### Keep This Last Line ###

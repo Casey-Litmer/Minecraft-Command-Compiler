@@ -1,0 +1,67 @@
+#ICE MONOLITH
+#
+Dim 4 5
+Blocks quartz_block packed_ice
+
+SETUP
+$summon armor_stand ~ ~0.5 ~ {CustomName:'Ice Monolith',CustomNameVisible:1,NoGravity:1,Invulnerable:1,Tags:['Monolith']}
+^scoreboard objectives add sTick dummy
+^gamerule commandBlockOutput false
+weather rain
+#
+$setblock ~ ~-2 ~ repeating_command_block{auto:1,Command:'#execute at @e[type=!item,distance=..130] if block ~ ~-1 ~ ice if block ~ ~-2 ~ air run setblock ~ ~-1 ~ air destroy'}
+
+
+CORE
+$execute as @p[distance=..330] run summon item ~ ~h+2 ~ {CustomName:'Snow',PickupDelay:99999,Age:5800,Item:{Count:1,id:stone_button}}
+#
+#Movement and scoreboard stuff
+spreadplayers ~ ~ 1 150 false @e[name=Snow,distance=..225]
+scoreboard players add @e[distance=..225] sTick 1
+#^^^^ Check This for premature completion when monolith chunk is loaded  ^^^^^^^^^
+#
+#
+#Add ice layers and floods and broken ice
+execute at @e[name=Snow] run fill ~ ~-4 ~ ~ -64 ~ packed_ice replace ice
+execute at @e[name=Snow,scores={sTick=..5},distance=..80] if block ~ ~-4 ~ snow_block run setblock ~ ~-1 ~ water
+execute at @e[name=Snow,distance=..150] run fill ~-2 ~-2 ~-2 ~2 ~2 ~2 air replace short_grass
+#
+#
+#Update snow levels
+execute at @e[name=Snow,distance=..95] if block ~ ~-4 ~ snow_block run fill ~ ~-1 ~ ~ ~-1 ~ powder_snow replace snow_block
+execute at @e[name=Snow,distance=..110] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow_block replace snow[layers=7]
+execute at @e[name=Snow,distance=..110] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=7] replace snow[layers=6]
+execute at @e[name=Snow,distance=..110] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=6] replace snow[layers=5]
+execute at @e[name=Snow,distance=..115] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=5] replace snow[layers=4]
+execute at @e[name=Snow,distance=..120] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=4] replace snow[layers=3]
+execute at @e[name=Snow,distance=..130] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=3] replace snow[layers=2]
+execute at @e[name=Snow,distance=..140] run fill ~1 ~ ~1 ~-1 ~-2 ~-1 snow[layers=2] replace snow[layers=1]
+execute at @e[name=Snow,distance=..150] unless block ~ ~-1 ~ snow unless block ~ ~-1 ~ ice unless block ~ ~-1 ~ tall_grass unless block ~ ~-1 ~ fern unless block ~ ~-4 ~ snow_block run setblock ~ ~ ~ snow[layers=1]
+execute at @e[name=Snow,scores={sTick=6..},distance=..140] run fill ~1 ~-1 ~1 ~-1 254 ~-1 ice replace water
+execute at @e[name=Snow,distance=..140] run fillbiome ~1 ~-1 ~1 ~-1 254 ~-1 ice_spikes
+#
+#
+#Destroy Machine
+execute as @e[name='Ice Monolith',distance=..8] run execute at @e[name=Snow,distance=..35,scores={sTick=10}] unless block ~ ~-1 ~ ice unless block ~ ~-1 ~ powder_snow run scoreboard players set @s sTick 0
+kill @e[name='Ice Monolith',scores={sTick=1000..},distance=..8]
+>$fill ~1 ~ ~ ~w ~h-1 ~ air
+
+
+
+
+POST
+#
+#Add computer deleter
+^$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+^$setblock ~-1 ~3 ~ command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ diamond_block replace redstone_block'}
+^$setblock ~-1 ~4 ~ chain_command_block{Command:'$fill ~1 ~ ~1 ~w ~h-1 ~1 chain',auto:1}
+#
+#On switch
+^$setblock ~-1 ~5 ~ command_block{Command:'$fill ~ ~ ~ ~w ~h ~ redstone_block replace diamond_block'}
+#
+#
+
+
+### Keep This Last Line ###

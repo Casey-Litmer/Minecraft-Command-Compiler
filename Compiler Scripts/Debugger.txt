@@ -1,0 +1,43 @@
+#Debugger
+#
+Dim 4 2
+
+SETUP
+gamerule commandBlockOutput false
+scoreboard objectives add Debugger dummy
+scoreboard objectives setdisplay sidebar Debugger
+forceload add ~ ~
+give @a[distance=..30] bow
+give @a[distance=..30] lever
+
+CORE
+scoreboard players set Nodes= Debugger 0
+execute as @e[name=Master] run scoreboard players remove Nodes= Debugger 1
+scoreboard players set procN= Debugger 0
+execute as @e[name=proc] run scoreboard players add procN= Debugger 1
+
+POST
+#
+$setblock ~ ~2 ~1 repeating_command_block[facing='up']{Command:'execute at @e[name=Master,distance=100..] run #fill ~-1 ~-2 ~1 ~7 ~10 ~-1 air'}
+$setblock ~ ~3 ~1 chain_command_block[facing='up']{auto:1,Command:'execute as @e[name=Master,distance=100..] run kill @s'}
+$setblock ~ ~4 ~1 chain_command_block[facing='up']{auto:1,Command:'kill @e[name=proc]'}
+$setblock ~ ~1 ~1 target
+#
+$setblock ~2 ~2 ~1 command_block[facing='up']{Command:'forceload remove all'}
+$setblock ~2 ~3 ~1 chain_command_block[facing='up']{auto:1,Command:'#forceload add ~ ~'}
+$setblock ~2 ~1 ~1 target
+#
+$setblock ~3 ~3 ~ command_block{Command:'execute at @e[name=Master,distance=10..,sort=random] run tp @p ~ ~8 ~'}
+$setblock ~3 ~4 ~ target
+#
+$setblock ~4 ~2 ~1 command_block{Command:'#execute at @e[name=Master] run fill ~ ~-4 ~ ~5 ~2 ~ diamond_block replace redstone_block'}
+$setblock ~4 ~1 ~1 target
+$setblock ~4 ~ ~1 carved_pumpkin[facing='south']
+$setblock ~5 ~2 ~1 command_block{Command:'#execute at @e[name=Master] run fill ~ ~-4 ~ ~5 ~2 ~ redstone_block replace diamond_block'}
+$setblock ~5 ~1 ~1 target
+$setblock ~5 ~ ~1 jack_o_lantern[facing='south']
+#
+#Add computer deleter
+$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+

@@ -1,0 +1,72 @@
+#SANDWORM
+#
+Dim 5 4
+Blocks sandstone magma_block
+
+SETUP
+forceload add ~ ~ ~16 ~
+$summon armor_stand ~ ~0.5 ~ {CustomName:'Shah H`lud',CustomNameVisible:1,NoGravity:1,Invulnerable:1,Tags:['Monolith']}
+^scoreboard objectives add mTime dummy
+^gamerule commandBlockOutput false
+scoreboard objectives add X dummy
+scoreboard objectives add Y dummy
+scoreboard objectives add Z dummy
+#
+#execute at @p run summon magma_cube ~ -40 ~ {Invulnerable:1b,CustomName:'Worm',PersistenceRequired:1,Size:7}
+$setblock ~-2 ~-1 ~ #chest{Items:[{Slot:13b,id:"minecraft:magma_cube_spawn_egg",count:1,components:{"minecraft:custom_name":'{"text":"Shah H`lud"}',"minecraft:entity_data":{id:"minecraft:falling_block",BlockState:{Name:"minecraft:command_block"},TileEntityData:{auto:1,Command:"summon falling_block ~ ~1 ~ {BlockState:{Name:'command_block'},TileEntityData:{auto:1,Command:"summon magma_cube ~ -40 ~ {Invulnerable:1b,CustomName:'Worm',PersistenceRequired:1,Size:1}"},Passengers:[{BlockState:{Name:'command_block'},id:'falling_block',TileEntityData:{auto:1,Command:'fill ~ ~ ~ ~ ~-2 ~ air'}}]}"},Time:1}}}]}
+
+
+CORE
+#
+#Store Coordinates
+execute as @e[type=!item] store result score @s X run data get entity @s Pos[0]
+execute as @e[type=!item] store result score @s Y run data get entity @s Pos[1]
+execute as @e[type=!item] store result score @s Z run data get entity @s Pos[2]
+#
+#Increment Time
+scoreboard players add @e mTime 1
+execute as @e[name=Worm] if score @s Y >= @p Y run scoreboard players set @s mTime 0
+execute as @e[name=Worm] at @s unless entity @p[distance=..200] run scoreboard players set @s mTime 0
+#
+#Propulsion
+#execute at @e[name=Worm,scores={mTime=340..}] as @p[distance=..20] run summon tnt ~ ~-0.75 ~
+execute at @e[name=Worm,scores={mTime=340..}] as @p[distance=..15] run summon fireball ~ ~-0.75 ~ {ExplosionPower:4,Motion:[0.0,-0.1,0.0]}
+execute at @e[name=Worm,scores={mTime=340..}] as @p[distance=..35] run effect give @p nausea 5
+#
+#Movement
+execute as @e[name=Worm,scores={mTime=200..}] at @s if score @s X < @p X if score @s Y < @p Y run tp @s ~0.5 ~ ~
+execute as @e[name=Worm,scores={mTime=200..}] at @s if score @s X > @p X if score @s Y < @p Y run tp @s ~-0.5 ~ ~
+execute as @e[name=Worm,scores={mTime=340..}] at @s if score @s Y < @p Y if block ~ ~1 ~ air run tp @s ~ ~1 ~
+execute as @e[name=Worm,scores={Y=-40..,mTime=341..}] at @s if score @s Y >= @p Y run tp @s ~ ~-1 ~
+execute as @e[name=Worm,scores={mTime=200..}] at @s if score @s Z < @p Z if score @s Y < @p Y run tp @s ~ ~ ~0.5
+execute as @e[name=Worm,scores={mTime=200..}] at @s if score @s Z > @p Z if score @s Y < @p Y run tp @s ~ ~ ~-0.5
+#
+#
+#Aesthetics
+execute as @e[name=Worm] unless entity @s[scores={mTime=100..200}] at @s as @p[distance=..300] run summon magma_cube ~ ~ ~ {Invulnerable:1b,CustomName:'Shah H`lud',NoAI:1b,Size:7}
+tp @e[name='Shah H`lud',scores={mTime=75..}] ~ -150 ~
+#
+#Terrain/Optimization
+execute at @e[name=Worm,distance=10..,scores={Y=-45..}] run fill ~1 ~2 ~1 ~-1 ~-3 ~-1 air
+execute at @e[name=Worm,distance=10..] run fill ~ ~ ~ ~ ~ ~ air
+execute at @e[name=Worm] run fill ~3 ~3 ~3 ~-3 ~-3 ~-3 sand replace #minecraft:azalea_root_replaceable
+execute at @e[name=Worm] run kill @e[type=item,distance=..30,nbt={Item:{id:"minecraft:sand"}}]
+
+
+
+POST
+#
+#Add computer deleter
+^$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+#Off switch
+^$setblock ~-1 ~3 ~ command_block[facing='up']{Command:'$fill ~ ~ ~ ~w ~h ~ diamond_block replace redstone_block'}
+^$setblock ~-1 ~4 ~ chain_command_block{Command:'$fill ~1 ~ ~1 ~w ~h-1 ~1 chain',auto:1}
+#
+#On switch
+^$setblock ~-1 ~5 ~ command_block{Command:'$fill ~ ~ ~ ~w ~h ~ redstone_block replace diamond_block'}
+#
+#
+
+
+### Keep This Last Line ###

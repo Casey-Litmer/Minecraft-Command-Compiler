@@ -1,0 +1,17 @@
+#Debugger
+#
+Dim 4 2
+
+SETUP
+gamerule commandBlockOutput false
+
+
+
+POST
+#
+$setblock ~2 ~2 ~1 command_block{Command:"EMBED << (Biomes1.txt)"}
+#
+#Add computer deleter
+$setblock ~-1 ~1 ~ repeating_command_block{Command:'$fill ~-1 ~-2 ~-1 ~w+2 ~h+2 ~1 air'}
+#
+
